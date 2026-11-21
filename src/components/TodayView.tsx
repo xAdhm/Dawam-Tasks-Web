@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
 import {
   DndContext,
@@ -124,6 +124,20 @@ function DroppableSection({
 
 export default function TodayView({ sectionsWithTasks: initial, token, userEmail, displayName, bannerType }: Props) {
   const [sectionsWithTasks, setSectionsWithTasks] = useState(initial)
+
+  // The server rendered with the `tz` cookie. If it was missing or stale, save the browser's zone
+  // and refetch so doneToday matches the user's "today".
+  useEffect(() => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    const saved = document.cookie.match(/(?:^|; )tz=([^;]*)/)?.[1]
+    if (saved === zone) return
+    document.cookie = `tz=${zone}; path=/; max-age=31536000; samesite=lax`
+    Promise.all(
+      initial.map(async (s) => ({ section: s.section, tasks: await api.getTasks(s.section.id, token) }))
+    )
+      .then(setSectionsWithTasks)
+      .catch((err) => console.error('Timezone refetch failed', err))
+  }, [initial, token])
   const [addingToSectionId, setAddingToSectionId] = useState<string | null>(null)
   const [editingTask, setEditingTask] = useState<{ sectionId: string; task: Task } | null>(null)
   const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null)

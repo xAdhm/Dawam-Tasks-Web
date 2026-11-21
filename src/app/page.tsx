@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { api } from '@/lib/api/client'
 import TodayView from '@/components/TodayView'
@@ -23,12 +24,15 @@ export default async function Home({
 
   const displayName = user.user_metadata?.display_name || user.email!.split('@')[0]
 
+  // Set by TodayView in the browser; missing on the very first visit (TodayView refetches then).
+  const timezone = (await cookies()).get('tz')?.value || 'UTC'
+
   const sections = await api.getSections(token)
 
   const sectionsWithTasks = await Promise.all(
     sections.map(async (section) => ({
       section,
-      tasks: await api.getTasks(section.id, token),
+      tasks: await api.getTasks(section.id, token, timezone),
     }))
   )
 

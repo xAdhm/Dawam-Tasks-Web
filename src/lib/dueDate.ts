@@ -1,12 +1,17 @@
+// API dueDate is UTC with no 'Z'; without it the browser parses it as local time.
+function parseDue(dateStr: string): Date {
+  return new Date(dateStr + (dateStr.includes('T') && !dateStr.endsWith('Z') ? 'Z' : ''))
+}
+
 export function daysUntil(dateStr: string): number {
   const now = new Date()
-  const due = new Date(dateStr)
+  const due = parseDue(dateStr)
   const diffMs = due.getTime() - now.getTime()
   return Math.floor(diffMs / 86400000)
 }
 
 export function dueLabel(dateStr: string): string {
-  const due = new Date(dateStr)
+  const due = parseDue(dateStr)
   const now = new Date()
   const diffMs = due.getTime() - now.getTime()
   const diffMins = Math.floor(diffMs / 60000)
@@ -27,7 +32,7 @@ export function dueLabel(dateStr: string): string {
 }
 
 export function dueUrgency(dateStr: string): 'overdue' | 'soon' | 'near' | 'far' {
-  const due = new Date(dateStr)
+  const due = parseDue(dateStr)
   const now = new Date()
   const diffMs = due.getTime() - now.getTime()
   const diffHours = diffMs / 3600000

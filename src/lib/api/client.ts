@@ -2,6 +2,11 @@ import type { Section, Task } from './types'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080'
 
+// The backend uses this zone to decide what "today" is for recurring tasks.
+// Server components pass the zone explicitly (from the `tz` cookie), since the server's Intl zone isn't the user's.
+const tz = (zone?: string) =>
+  `timezone=${encodeURIComponent(zone || Intl.DateTimeFormat().resolvedOptions().timeZone)}`
+
 async function apiFetch<T>(path: string, token: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -47,11 +52,11 @@ export const api = {
       body: JSON.stringify(orderedIds),
     }),
 
-  getTasks: (sectionId: string, token: string) =>
-    apiFetch<Task[]>(`/sections/${sectionId}/tasks`, token),
+  getTasks: (sectionId: string, token: string, timezone?: string) =>
+    apiFetch<Task[]>(`/sections/${sectionId}/tasks?${tz(timezone)}`, token),
 
   toggleTask: (sectionId: string, taskId: string, token: string) =>
-    apiFetch<Task>(`/sections/${sectionId}/tasks/${taskId}/toggle`, token, { method: 'PUT' }),
+    apiFetch<Task>(`/sections/${sectionId}/tasks/${taskId}/toggle?${tz()}`, token, { method: 'PUT' }),
 
   createTask: (
     sectionId: string,
@@ -64,7 +69,7 @@ export const api = {
     },
     token: string
   ) =>
-    apiFetch<Task>(`/sections/${sectionId}/tasks`, token, {
+    apiFetch<Task>(`/sections/${sectionId}/tasks?${tz()}`, token, {
       method: 'POST',
       body: JSON.stringify(data),
     }),
@@ -81,7 +86,7 @@ export const api = {
     },
     token: string
   ) =>
-    apiFetch<Task>(`/sections/${sectionId}/tasks/${taskId}`, token, {
+    apiFetch<Task>(`/sections/${sectionId}/tasks/${taskId}?${tz()}`, token, {
       method: 'PUT',
       body: JSON.stringify(data),
     }),
@@ -92,19 +97,17 @@ export const api = {
     }),
 
   reorderTasks: (sectionId: string, orderedIds: string[], token: string) =>
-    apiFetch<Task[]>(`/sections/${sectionId}/tasks/reorder`, token, {
+    apiFetch<Task[]>(`/sections/${sectionId}/tasks/reorder?${tz()}`, token, {
       method: 'PUT',
       body: JSON.stringify(orderedIds),
     }),
 
   moveTask: (sectionId: string, taskId: string, targetSectionId: string, token: string) =>
-    apiFetch<Task>(`/sections/${sectionId}/tasks/${taskId}/move`, token, {
+    apiFetch<Task>(`/sections/${sectionId}/tasks/${taskId}/move?${tz()}`, token, {
       method: 'PUT',
       body: JSON.stringify({ targetSectionId }),
     }),
 
-  getCalendar: (start: string, end: string, token: string) => {
-    const timezone = encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)
-    return apiFetch<Record<string, Task[]>>(`/calendar?start=${start}&end=${end}&timezone=${timezone}`, token)
-  },
+  getCalendar: (start: string, end: string, token: string) =>
+    apiFetch<Record<string, Task[]>>(`/calendar?start=${start}&end=${end}&${tz()}`, token),
 }
