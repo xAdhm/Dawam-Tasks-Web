@@ -1,5 +1,14 @@
 # ✅ Dawam Web
-The Next.js frontend for Dawam — a daily task/habit tracker with sections, drag-to-reorder tasks, recurring-task tracking, a calendar view, and account management. Authenticates via Supabase and talks to the [Dawam-Tasks-Backend](https://github.com/xAdhm/Dawam-Tasks-Backend) Spring Boot API for all task data.
+
+The Next.js frontend for **Dawam** (دوام, "continuity"), a daily task and habit tracker. Sections, one-time and recurring tasks, drag-and-drop reordering, and a month and week calendar. It signs in with Supabase Auth and gets all task data from the [Dawam-Tasks-Backend](https://github.com/xAdhm/Dawam-Tasks-Backend) Spring Boot API.
+
+![Ticking off tasks, dragging a task to the top of its section, then opening the calendar in month and week view](docs/demo/dawam-demo.gif)
+
+*Recorded locally with sample data.*
+
+**Live:** [dawam-tasks.vercel.app](https://dawam-tasks.vercel.app)
+
+Hosted on Vercel. The API runs in Docker on Render, and both share one Supabase project for auth.
 
 ---
 
@@ -14,7 +23,7 @@ The Next.js frontend for Dawam — a daily task/habit tracker with sections, dra
 ---
 
 ## ✅ Prerequisites
-- Node.js 18+
+- Node.js 20.9 or newer (required by Next.js 16)
 - A Supabase project with email/password auth enabled (the same project used by the `dawam` backend, since both share the JWT/session)
 - The [Dawam-Tasks-Backend](https://github.com/xAdhm/Dawam-Tasks-Backend) Spring Boot API running and reachable (locally on `:8080` by default)
 
@@ -86,6 +95,11 @@ Requests a Supabase password-reset email via `supabase.auth.resetPasswordForEmai
 
 ### `/reset-password`
 The landing page for the reset-password email link. Calls `supabase.auth.updateUser({ password })` to set a new password (requires current password re-verification via `signInWithPassword` first), then redirects to `/?passwordReset=true`.
+
+---
+
+### `/feedback`
+A form for bug reports, suggestions and other notes. Inserts straight into the Supabase `feedback` table (protected by Row-Level Security). Does not call the backend.
 
 ---
 
